@@ -13,12 +13,12 @@ import models
 import crud
 
 
-app = FastAPI(title='Ads',
+app = FastAPI(title='advertisement',
               lifespan=lifespan
               )
 
 
-@app.post("/ads", response_model=CreateAdResponse)
+@app.post("/advertisement", response_model=CreateAdResponse)
 async def create_ad(ad: CreateAdRequest, session: SessionDependency):
     ad_dict = ad.model_dump(exclude_unset=True)
     ad_orm_obj = models.Ad(**ad_dict)
@@ -26,39 +26,44 @@ async def create_ad(ad: CreateAdRequest, session: SessionDependency):
     return ad_orm_obj.id_dict
 
 
-@app.get("/ads/{ad_id}", response_model=GetAdResponse)
-async def get_ad(ad_id: int, session: SessionDependency):
-    ad_orm_obj = await crud.get_item_by_id(session, models.Ad, ad_id)
+@app.get("/advertisement/{advertisement_id}", response_model=GetAdResponse)
+async def get_ad(advertisement_id: int, session: SessionDependency):
+    ad_orm_obj = await crud.get_item_by_id(session, models.Ad, advertisement_id)
     return ad_orm_obj.dict
 
 
-@app.get("/ads", response_model=SearchAdResponse)
+@app.get("/advertisement", response_model=SearchAdResponse)
 async def search_ad(session: SessionDependency,
                     title: str | None = None,
-                    owner: str | None = None,
-                    description: str | None = None
-                    ):
-    query = (
-        select(models.Ad)
-        .where(models.Ad.title == title, models.Ad.owner == owner, models.Ad.description == description)
-        .limit(10000)
-    )
+                    author: str | None = None,
+                    description: str | None = None):
+    filters = []
+    if title:
+        filters.append(models.Ad.title.ilike(f"%{title}%"))
+    if author:
+        filters.append(models.Ad.author.ilike(f"%{author}%"))
+    if description:
+        filters.append(models.Ad.description.ilike(f"%{description}%"))
+
+    query = select(models.Ad)
+    if filters:
+        query = query.where(*filters)
     ads = await session.scalars(query)
     return {"results": [ad.dict for ad in ads]}
 
 
-@app.patch("/ads/{ad_id}", response_model=UpdateAdResponse)
-async def update_ad(ad_id: int, ad_data: UpdateAdRequest, session: SessionDependency):
+@app.patch("/advertisement/{advertisement_id}", response_model=UpdateAdResponse)
+async def update_ad(advertisement_id: int, ad_data: UpdateAdRequest, session: SessionDependency):
     ad_dict = ad_data.model_dump(exclude_unset=True)
-    ad_orm_obj = await crud.get_item_by_id(session, models.Ad, ad_id)
+    ad_orm_obj = await crud.get_item_by_id(session, models.Ad, advertisement_id)
     for field, value in ad_dict.items():
         setattr(ad_orm_obj, field, value)
     await crud.add_item(session, ad_orm_obj)
     return SUCCESS_RESPONSE
 
 
-@app.delete("/ads/{ad_id}", response_model=DeleteAdResponse)
-async def delete_ad(ad_id: int, session: SessionDependency):
-    ad_orm_obj = await crud.get_item_by_id(session, models.Ad, ad_id)
+@app.delete("/advertisement/{advertisement_id}", response_model=DeleteAdResponse)
+async def delete_ad(advertisement_id: int, session: SessionDependency):
+    ad_orm_obj = await crud.get_item_by_id(session, models.Ad, advertisement_id)
     await crud.delete_item(session, ad_orm_obj)
     return SUCCESS_RESPONSE

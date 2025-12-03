@@ -15,8 +15,8 @@ class SuccessResponse(BaseModel):
 class CreateAdRequest(BaseModel):
     title: str
     description: str
-    price: int
-    owner: str
+    price: float
+    author: str
 
 
 class CreateAdResponse(IdResponse):
@@ -26,8 +26,8 @@ class CreateAdResponse(IdResponse):
 class UpdateAdRequest(BaseModel):
     title: str | None = None
     description: str | None = None
-    price: int | None = None
-    owner: str | None = None
+    price: float | None = None
+    author: str | None = None
 
 
 class UpdateAdResponse(IdResponse):
@@ -35,11 +35,12 @@ class UpdateAdResponse(IdResponse):
 
 
 class GetAdResponse(BaseModel):
+    id: int
     title: str
     description: str
-    price: int
-    owner: str
-    creation_time: datetime
+    price: float
+    author: str
+    created_at: datetime
 
 
 class SearchAdResponse(BaseModel):

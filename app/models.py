@@ -20,13 +20,13 @@ class Base(DeclarativeBase, AsyncAttrs):
 
 
 class Ad(Base):
-    __tablename__ = "Ads"
+    __tablename__ = "Advertisements"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     title: Mapped[str] = mapped_column(String(50), index=True)
     description: Mapped[str] = mapped_column(String(1000))
     price: Mapped[float] = mapped_column(Float, nullable=False)
-    owner: Mapped[str] = mapped_column(String(50))
-    creation_time: Mapped[datetime] = mapped_column(
+    author: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now()
     )
 
@@ -37,8 +37,8 @@ class Ad(Base):
             "title": self.title,
             "description": self.description,
             "price": self.price,
-            "owner": self.owner,
-            "creation_time": self.creation_time.isoformat(),
+            "author": self.author,
+            "created_at": self.created_at.isoformat(),
         }
 
 ORM_OBJ = Ad
